@@ -1,0 +1,10 @@
+Weather FX 8.1.87 package validation
+size_bytes=9109448
+sha256=883dae1b350cf008d4d5a3e1fd1e75aa7c3ae17367170b265d72e02a77acb66a
+entries=819
+unique_entries=819
+crc=PASS
+unsafe_paths=0
+duplicate_entries=0
+case_collisions=0
+zero_byte_regular_files=0

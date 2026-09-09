@@ -1,0 +1,26 @@
+Weather FX 8.1.87 source delta from exact 8.1.86
+
+Changed existing files:
+- BASELINE
+- BASELINE.md
+- CHANGELOG.md
+- lib/DramalessAtmos.lua
+- lib/voxel_atmos/CinematicAtmos.lua
+- manifest.json
+
+New files:
+- RELEASE-NOTES-8.1.87.md
+- WEATHER-FX-8.1.87-FINAL-AUDIT.md
+- WEATHER-FX-8.1.87-FINAL-QUALIFICATION.md
+- tests/battle_3d_weather_persistence_8187_test.lua
+- tests/rave_laser_worldspace_8187_test.lua
+- tools/developer_sweep_8187.py
+
+Runtime Lua delta is exactly:
+- lib/DramalessAtmos.lua
+- lib/voxel_atmos/CinematicAtmos.lua
+
+Exact installable package:
+weather_fx-core-8.1.87.zip
+size_bytes=9109448
+sha256=883dae1b350cf008d4d5a3e1fd1e75aa7c3ae17367170b265d72e02a77acb66a
