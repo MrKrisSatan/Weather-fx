@@ -1,0 +1,52 @@
+name: Package Weather FX 8.5.8
+on:
+  push:
+    branches: [weather-fx-8.5.8-package]
+permissions:
+  contents: write
+jobs:
+  installer:
+    if: github.repository == 'MrKrisSatan/Weather-fx'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch the pinned Weather FX source and verify all files
+        run: |
+          set -eu
+          curl --fail --silent --show-error --retry 2 https://codeload.github.com/THCrazy420/Gen1recomp-WeatherFX-Simulator/zip/ce086605d3a2eaae28d3c5de5df5f491fd21cf79 -o source.zip
+          python3 -I - source.zip 8.5.8 e8f4282a50f763a832a1db16989972918e2457dd5fbf37d46a95d48768ed3802 <<'PYTHON'
+          """Deterministically package the Weather FX source, verifying the inventory before and after."""
+          from pathlib import Path
+          import hashlib,sys,zipfile
+          source=Path(sys.argv[1])
+          version=sys.argv[2]
+          dest=Path('weather_fx-'+version+'.zip')
+          def inventory(fingerprints):
+              items=''.join(digest+' '+name+'\n' for name,digest in sorted(fingerprints.items()))
+              return hashlib.sha256(items.encode()).hexdigest()
+          expected=sys.argv[3]
+          with zipfile.ZipFile(source) as package:
+              prefix=package.infolist()[0].filename.split('/')[0]+'/'
+              members=[i.filename for i in package.infolist() if not i.is_dir()]
+              assert len(members)==len(set(members))==1940
+              assert all(name.startswith(prefix) for name in members)
+              names=sorted(name[len(prefix):] for name in members)
+              assert 'manifest.json' in names and 'main.lua' in names
+              with zipfile.ZipFile(dest,'x') as result:
+                  for name in names:
+                      info=zipfile.ZipInfo(name,(2020,1,1,0,0,0))
+                      info.external_attr=0o100644 << 16
+                      info.create_system=3
+                      result.writestr(info,package.read(prefix+name),compress_type=zipfile.ZIP_DEFLATED,compresslevel=6)
+          with zipfile.ZipFile(dest) as result:
+              got=inventory({name:hashlib.sha256(result.read(name)).hexdigest() for name in result.namelist()})
+              assert got==expected,(got,expected)
+          print('Verified 1,940 files',got,hashlib.sha256(dest.read_bytes()).hexdigest(),dest.stat().st_size)
+          PYTHON
+      - name: Attach the verified mod ZIP to the draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(gh release view 8.5.8 --repo MrKrisSatan/Weather-fx --json isDraft --jq .isDraft)" = true
+          gh release upload 8.5.8 weather_fx-8.5.8.zip --repo MrKrisSatan/Weather-fx
